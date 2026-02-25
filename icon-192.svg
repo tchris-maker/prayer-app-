@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="34" fill="#1a1510"/>
+  <!-- Vertical bar -->
+  <rect x="85" y="44" width="23" height="105" rx="5" fill="#c9a96e"/>
+  <!-- Horizontal bar -->
+  <rect x="53" y="58" width="86" height="23" rx="5" fill="#c9a96e"/>
+</svg>
