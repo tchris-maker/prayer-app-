@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a1510">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carnet de Prière">
+<meta name="description" content="Journal de prière chrétien — notez, partagez et progressez dans votre vie de prière.">
+<link rel="manifest" href="manifest.json">
+<!-- iOS splash/icon hints -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Carnet de Prière ✝</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===================== VARIABLES ===================== */
+:root {
+  --gold: #c9a96e;
+  --gold-light: #e8d5b0;
+  --gold-dark: #8a6f3e;
+  --ink: #1a1510;
+  --parchment: #f5ede0;
+  --parchment-dark: #e8dcc8;
+  --cream: #faf6ef;
+  --sage: #7a9e7e;
+  --burgundy: #8b2635;
+  --blue: #4a6fa5;
+  --text: #2d2416;
+  --text-light: #6b5c40;
+  --border: rgba(201,169,110,0.3);
+  --shadow: 0 4px 24px rgba(26,21,16,0.08);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ===================== RESET & BASE ===================== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  font-family:'Jost',sans-serif;
+  background:var(--cream);
+  color:var(--text);
+  min-height:100vh;
+  min-height: -webkit-fill-available;
+  overscroll-behavior: none;
+  background-image:
+    radial-gradient(ellipse at 15% 40%,rgba(201,169,110,0.07) 0%,transparent 55%),
+    radial-gradient(ellipse at 85% 15%,rgba(139,38,53,0.04) 0%,transparent 50%);
+}
+
+/* ===================== INSTALL BANNER ===================== */
+#install-banner {
+  display:none;
+  position:fixed;
+  bottom:calc(var(--safe-bottom) + 80px);
+  left:1rem; right:1rem;
+  background:var(--ink);
+  color:white;
+  border-radius:12px;
+  padding:1rem 1.2rem;
+  z-index:200;
+  box-shadow:0 8px 30px rgba(0,0,0,0.35);
+  animation: slideUp 0.4s ease;
+}
+#install-banner .ib-row { display:flex; align-items:center; gap:0.8rem; }
+#install-banner .ib-icon { font-size:1.8rem; flex-shrink:0; }
+#install-banner .ib-text { flex:1; font-size:0.82rem; line-height:1.5; }
+#install-banner .ib-text strong { display:block; font-size:0.9rem; margin-bottom:0.15rem; }
+#install-banner .ib-btns { display:flex; gap:0.5rem; margin-top:0.8rem; }
+#install-banner .ib-btn {
+  flex:1; padding:0.55rem 0.8rem; border-radius:6px; font-size:0.78rem;
+  font-family:'Jost',sans-serif; font-weight:500; cursor:pointer; border:none;
+}
+#install-banner .ib-btn.primary { background:var(--gold); color:white; }
+#install-banner .ib-btn.secondary { background:rgba(255,255,255,0.12); color:rgba(255,255,255,0.7); }
+
+/* iOS Install Guide */
+#ios-guide {
+  display:none;
+  position:fixed; inset:0; z-index:300;
+  background:rgba(26,21,16,0.8);
+  align-items:flex-end;
+  justify-content:center;
+}
+#ios-guide.show { display:flex; }
+.ios-card {
+  background:white; border-radius:20px 20px 0 0;
+  padding:2rem 1.5rem calc(2rem + var(--safe-bottom));
+  max-width:480px; width:100%; text-align:center;
+}
+.ios-card h3 { font-family:'Cormorant Garamond',serif; font-size:1.5rem; margin-bottom:0.5rem; }
+.ios-card p { font-size:0.85rem; color:var(--text-light); margin-bottom:1.5rem; }
+.ios-step {
+  display:flex; align-items:center; gap:0.8rem;
+  background:var(--parchment); border-radius:8px; padding:0.8rem 1rem;
+  margin-bottom:0.6rem; text-align:left;
+}
+.ios-step .step-icon { font-size:1.4rem; flex-shrink:0; }
+.ios-step .step-text { font-size:0.83rem; color:var(--text); }
+.ios-step .step-text strong { display:block; margin-bottom:0.1rem; }
+
+/* ===================== HEADER ===================== */
+header {
+  text-align:center;
+  padding:calc(var(--safe-top) + 2rem) 1.5rem 1.5rem;
+  position:relative;
+  background:linear-gradient(180deg, rgba(201,169,110,0.06) 0%, transparent 100%);
+  border-bottom:1px solid var(--border);
+}
+.cross-ornament {
+  color:var(--gold);
+  font-size:1.4rem;
+  letter-spacing:0.6em;
+  opacity:0.5;
+  margin-bottom:0.6rem;
+  display:block;
+}
+h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2rem,6vw,3rem);
+  font-weight:300;
+  color:var(--ink);
+  letter-spacing:0.04em;
+  line-height:1.1;
+}
+h1 em {
+  display:block;
+  font-style:italic;
+  color:var(--gold-dark);
+  font-size:0.52em;
+  letter-spacing:0.18em;
+  font-weight:300;
+  margin-top:0.3em;
+}
+.header-verse {
+  margin-top:0.8rem;
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.85rem;
+  font-style:italic;
+  color:var(--text-light);
+  opacity:0.8;
+}
+
+/* ===================== NAV ===================== */
+nav {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(250,246,239,0.95);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+nav::-webkit-scrollbar { display:none; }
+nav button {
+  flex:1;
+  min-width:72px;
+  padding:0.8rem 0.6rem 0.65rem;
+  border:none;
+  background:transparent;
+  font-family:'Jost',sans-serif;
+  font-size:0.68rem;
+  font-weight:500;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--text-light);
+  cursor:pointer;
+  transition:all 0.2s;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:0.2rem;
+}
+nav button .nav-icon { font-size:1.1rem; }
+nav button.active { color:var(--gold-dark); border-bottom-color:var(--gold); }
+nav button:hover:not(.active) { color:var(--text); background:rgba(201,169,110,0.06); }
+
+/* ===================== MAIN ===================== */
+main {
+  max-width:860px;
+  margin:0 auto;
+  padding:1.2rem 1rem calc(var(--safe-bottom) + 5rem);
+}
+@media(min-width:600px){ main { padding:1.5rem 1.5rem 4rem; } }
+
+.tab-content { display:none; }
+.tab-content.active { display:block; animation:fadeUp 0.28s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+@keyframes slideUp { from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1} }
+
+/* ===================== PANELS ===================== */
+.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1.5rem;
+  box-shadow:var(--shadow);
+  margin-bottom:1rem;
+}
+@media(min-width:600px){ .panel { padding:2rem 2.2rem; } }
+
+.panel-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;
+  font-weight:400;
+  color:var(--gold-dark);
+  margin-bottom:1.2rem;
+  display:flex;
+  align-items:center;
+  gap:0.7rem;
+}
+.panel-title::after {
+  content:'';flex:1;height:1px;background:var(--border);
+}
+
+/* ===================== FORMS ===================== */
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1rem;
+  margin-bottom:1rem;
+}
+@media(max-width:480px){ .form-grid { grid-template-columns:1fr; } }
+.form-group { display:flex; flex-direction:column; gap:0.35rem; }
+.form-group.full { grid-column:1/-1; }
+
+label {
+  font-size:0.7rem;
+  font-weight:600;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--text-light);
+}
+input, select, textarea {
+  font-family:'Jost',sans-serif;
+  font-size:0.92rem;
+  color:var(--text);
+  background:var(--parchment);
+  border:1px solid var(--parchment-dark);
+  border-radius:8px;
+  padding:0.65rem 0.9rem;
+  outline:none;
+  transition:border-color 0.2s, background 0.2s;
+  width:100%;
+  -webkit-appearance:none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color:var(--gold);
+  background:white;
+  box-shadow:0 0 0 3px rgba(201,169,110,0.12);
+}
+textarea { resize:vertical; min-height:90px; line-height:1.65; }
+
+/* Prayer type pills */
+.prayer-types { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.2rem; }
+.prayer-type-btn {
+  padding:0.38rem 0.85rem;
+  border:1px solid var(--border);
+  border-radius:20px;
+  font-size:0.76rem;
+  font-family:'Jost',sans-serif;
+  background:white;
+  cursor:pointer;
+  transition:all 0.2s;
+  color:var(--text-light);
+  user-select:none;
+}
+.prayer-type-btn.selected { background:var(--gold); border-color:var(--gold); color:white; }
+
+/* Mood */
+.mood-selector { display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.2rem; }
+.mood-btn {
+  display:flex; flex-direction:column; align-items:center; gap:0.15rem;
+  padding:0.55rem 0.7rem;
+  border:1px solid var(--border); border-radius:8px;
+  cursor:pointer; background:white; transition:all 0.2s;
+  font-size:0.68rem; color:var(--text-light);
+  font-family:'Jost',sans-serif; user-select:none;
+}
+.mood-btn span:first-child { font-size:1.3rem; }
+.mood-btn.selected { border-color:var(--gold); background:var(--parchment); color:var(--gold-dark); }
+
+/* Buttons */
+.btn-primary {
+  background:var(--gold);
+  color:white;
+  border:none;
+  padding:0.85rem 2rem;
+  font-family:'Jost',sans-serif;
+  font-size:0.8rem;
+  font-weight:600;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  border-radius:8px;
+  cursor:pointer;
+  transition:all 0.22s;
+  display:inline-block;
+  margin-top:1.2rem;
+  -webkit-appearance:none;
+}
+.btn-primary:hover { background:var(--gold-dark); transform:translateY(-1px); box-shadow:0 6px 18px rgba(138,111,62,0.3); }
+.btn-primary:active { transform:translateY(0); }
+.btn-secondary {
+  border:1px solid var(--border); background:white;
+  padding:0.55rem 1rem; border-radius:6px; font-size:0.76rem;
+  cursor:pointer; color:var(--text-light); font-family:'Jost',sans-serif;
+  transition:all 0.2s;
+}
+.btn-secondary:hover { border-color:var(--gold-dark); color:var(--text); }
+
+/* ===================== ENTRIES ===================== */
+.entries-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:1rem; flex-wrap:wrap; gap:0.8rem;
+}
+.entries-count {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem; color:var(--text-light);
+}
+.search-bar input { width:180px; }
+
+.filter-bar { display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:1rem; }
+.filter-btn {
+  padding:0.32rem 0.75rem;
+  border:1px solid var(--border); border-radius:16px;
+  font-size:0.7rem; font-family:'Jost',sans-serif;
+  background:white; cursor:pointer; color:var(--text-light);
+  transition:all 0.2s;
+}
+.filter-btn.active { background:var(--ink); color:white; border-color:var(--ink); }
+
+.entry-card {
+  background:white;
+  border:1px solid var(--border);
+  border-left:3px solid var(--gold);
+  border-radius:10px;
+  padding:1.1rem 1.2rem;
+  margin-bottom:0.8rem;
+  box-shadow:0 2px 12px rgba(26,21,16,0.04);
+  transition:box-shadow 0.2s;
+  position:relative;
+}
+.entry-card:hover { box-shadow:0 4px 20px rgba(26,21,16,0.09); }
+.entry-card.type-louange { border-left-color:var(--gold); }
+.entry-card.type-intercession { border-left-color:var(--blue); }
+.entry-card.type-repentance { border-left-color:var(--burgundy); }
+
+.entry-meta { display:flex; align-items:center; gap:0.6rem; margin-bottom:0.6rem; flex-wrap:wrap; }
+.entry-date { font-family:'Cormorant Garamond',serif; font-size:0.9rem; font-style:italic; color:var(--gold-dark); }
+.entry-tags { display:flex; gap:0.3rem; flex-wrap:wrap; }
+.tag {
+  background:var(--parchment); border:1px solid var(--parchment-dark);
+  border-radius:12px; padding:0.15rem 0.55rem;
+  font-size:0.68rem; color:var(--text-light);
+}
+.entry-mood-icon { margin-left:auto; font-size:1.2rem; }
+.entry-title { font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:600; color:var(--ink); margin-bottom:0.4rem; }
+.entry-notes { font-size:0.85rem; color:var(--text-light); line-height:1.65; }
+.entry-extra {
+  margin-top:0.7rem; padding-top:0.7rem;
+  border-top:1px solid var(--border);
+  font-size:0.8rem; color:var(--text-light);
+}
+.entry-extra strong {
+  color:var(--gold-dark); font-weight:600; display:block;
+  font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.25rem;
+}
+.entry-actions { position:absolute; top:0.8rem; right:0.8rem; display:flex; gap:0.3rem; }
+.btn-icon {
+  border:none; background:none; cursor:pointer; color:var(--text-light);
+  font-size:0.85rem; padding:0.3rem; border-radius:6px; transition:all 0.2s;
+}
+.btn-icon:hover { background:var(--parchment); color:var(--text); }
+.btn-icon.delete:hover { color:#c0392b; background:#fdecea; }
+
+/* ===================== STATS ===================== */
+.stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:0.8rem; margin-bottom:1rem; }
+@media(min-width:480px){ .stats-grid { grid-template-columns:repeat(4,1fr); } }
+.stat-card {
+  background:white; border:1px solid var(--border); border-radius:10px;
+  padding:1.2rem 1rem; text-align:center; box-shadow:var(--shadow);
+}
+.stat-number { font-family:'Cormorant Garamond',serif; font-size:2.4rem; font-weight:300; color:var(--gold); line-height:1; margin-bottom:0.25rem; }
+.stat-label { font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-light); }
+
+.calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-top:0.8rem; }
+.cal-header { text-align:center; font-size:0.62rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-light); padding:0.3rem 0; }
+.cal-day {
+  aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+  font-size:0.72rem; color:var(--text-light); border-radius:4px;
+}
+.cal-day.has-entry { background:var(--gold); color:white; font-weight:600; }
+.cal-day.today { border:2px solid var(--gold); color:var(--gold-dark); font-weight:600; }
+.cal-day.empty { opacity:0; }
+
+/* ===================== GROUP ===================== */
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)} }
+
+.avatar-chip {
+  width:30px; height:30px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.7rem; font-weight:600; color:white;
+  border:2px solid white; margin-left:-5px; flex-shrink:0;
+}
+.avatar-chip:first-child { margin-left:0; }
+
+.groupe-card {
+  display:flex; align-items:center; gap:0.9rem;
+  padding:0.9rem 1rem; border:1px solid var(--border);
+  border-radius:10px; margin-bottom:0.7rem;
+  background:var(--parchment); cursor:pointer; transition:all 0.2s;
+}
+.groupe-card:hover { background:white; border-color:var(--gold); }
+.groupe-card .gc-icon { font-size:1.6rem; flex-shrink:0; }
+.groupe-card .gc-body { flex:1; }
+.groupe-card .gc-name { font-weight:500; color:var(--text); font-size:0.92rem; }
+.groupe-card .gc-meta { font-size:0.7rem; color:var(--text-light); margin-top:0.15rem; }
+.groupe-card .gc-join-btn {
+  border:1px solid var(--gold); color:var(--gold-dark); background:white;
+  border-radius:6px; padding:0.35rem 0.75rem; font-size:0.72rem;
+  cursor:pointer; font-family:'Jost',sans-serif; transition:all 0.2s; white-space:nowrap;
+}
+.groupe-card .gc-join-btn:hover { background:var(--gold); color:white; }
+
+/* Chat */
+.chat-bubble { display:flex; gap:0.4rem; align-items:flex-end; }
+.chat-bubble.me { flex-direction:row-reverse; }
+.chat-bubble .bubble-body { max-width:75%; }
+.chat-bubble .bubble-author { font-size:0.65rem; color:var(--text-light); margin-bottom:0.15rem; padding:0 0.3rem; }
+.chat-bubble.me .bubble-author { text-align:right; }
+.chat-bubble .bubble-text {
+  background:var(--parchment); border:1px solid var(--parchment-dark);
+  border-radius:14px 14px 14px 4px; padding:0.55rem 0.9rem;
+  font-size:0.85rem; color:var(--text); line-height:1.5; word-break:break-word;
+}
+.chat-bubble.me .bubble-text {
+  background:var(--gold); color:white; border-color:var(--gold);
+  border-radius:14px 14px 4px 14px;
+}
+.chat-bubble .bubble-time { font-size:0.6rem; color:var(--text-light); opacity:.6; margin-top:0.15rem; padding:0 0.3rem; }
+.chat-bubble.me .bubble-time { text-align:right; }
+.chat-date-sep { text-align:center; font-size:0.65rem; color:var(--text-light); opacity:.6; padding:0.3rem 0; }
+
+.intention-card {
+  display:flex; align-items:flex-start; gap:0.7rem;
+  padding:0.75rem 0.85rem; border:1px solid var(--border);
+  border-radius:8px; margin-bottom:0.6rem; background:var(--parchment); transition:all 0.2s;
+}
+.intention-card:hover { background:white; }
+.intention-card .ic-body { flex:1; }
+.intention-card .ic-text { font-size:0.84rem; color:var(--text); line-height:1.5; }
+.intention-card .ic-meta { font-size:0.68rem; color:var(--text-light); margin-top:0.2rem; }
+.ic-pray-btn {
+  border:1px solid var(--border); background:white; border-radius:16px;
+  padding:0.22rem 0.6rem; font-size:0.7rem; cursor:pointer;
+  font-family:'Jost',sans-serif; color:var(--text-light); transition:all 0.2s; white-space:nowrap;
+}
+.ic-pray-btn.prayed { background:var(--gold); border-color:var(--gold); color:white; }
+
+.message-card {
+  padding:0.9rem 1rem; border-left:3px solid var(--sage);
+  background:white; border-radius:0 8px 8px 0; margin-bottom:0.7rem;
+  box-shadow:0 2px 8px rgba(26,21,16,0.04);
+}
+.message-card.type-louange { border-left-color:var(--gold); }
+.message-card.type-demande { border-left-color:var(--blue); }
+.message-card.type-action-de-grâce { border-left-color:#e8b87c; }
+.message-card.type-verset { border-left-color:var(--sage); }
+.message-card.type-encouragement { border-left-color:var(--burgundy); }
+.mc-header { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.45rem; flex-wrap:wrap; }
+.mc-avatar {
+  width:26px; height:26px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.7rem; font-weight:500; color:white; flex-shrink:0;
+}
+.mc-author { font-size:0.8rem; font-weight:500; color:var(--text); }
+.mc-type {
+  font-size:0.65rem; letter-spacing:0.06em; text-transform:uppercase;
+  color:var(--text-light); border:1px solid var(--border); border-radius:10px; padding:0.12rem 0.45rem;
+}
+.mc-time { font-size:0.65rem; color:var(--text-light); margin-left:auto; }
+.mc-text { font-size:0.85rem; color:var(--text); line-height:1.6; }
+.mc-reactions { display:flex; gap:0.35rem; margin-top:0.6rem; flex-wrap:wrap; }
+.reaction-btn {
+  border:1px solid var(--border); background:var(--parchment);
+  border-radius:14px; padding:0.18rem 0.55rem; font-size:0.75rem;
+  cursor:pointer; font-family:'Jost',sans-serif; color:var(--text-light);
+  transition:all 0.2s; display:flex; align-items:center; gap:0.25rem;
+}
+.reaction-btn:hover { border-color:var(--gold); background:white; }
+.reaction-btn.reacted { background:var(--gold-light); border-color:var(--gold); color:var(--gold-dark); }
+
+/* ===================== TOAST ===================== */
+.toast {
+  position:fixed; bottom:calc(var(--safe-bottom) + 5rem); left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:white; padding:0.75rem 1.4rem; border-radius:24px;
+  font-size:0.82rem; opacity:0; transition:all 0.3s; z-index:999; white-space:nowrap;
+  pointer-events:none;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ===================== EMPTY ===================== */
+.empty-state { text-align:center; padding:3rem 1.5rem; color:var(--text-light); }
+.empty-state .icon { font-size:2.5rem; margin-bottom:0.8rem; opacity:0.35; }
+.empty-state p { font-family:'Cormorant Garamond',serif; font-size:1.15rem; font-style:italic; line-height:1.6; }
+
+/* ===================== BOTTOM NAV (mobile) ===================== */
+.bottom-nav-spacer { height:calc(var(--safe-bottom) + 64px); display:none; }
+@media(max-width:640px) {
+  nav { display:none; }
+  .bottom-nav { display:flex; }
+  .bottom-nav-spacer { display:block; }
+  header { padding-top:calc(var(--safe-top) + 1.2rem); }
+}
+.bottom-nav {
+  display:none;
+  position:fixed; bottom:0; left:0; right:0;
+  background:rgba(250,246,239,0.97);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);
+  padding:0.5rem 0 calc(var(--safe-bottom) + 0.4rem);
+  z-index:100;
+}
+.bottom-nav button {
+  flex:1; border:none; background:transparent; cursor:pointer;
+  font-family:'Jost',sans-serif; font-size:0.6rem; font-weight:500;
+  letter-spacing:0.06em; text-transform:uppercase; color:var(--text-light);
+  transition:all 0.2s; padding:0.3rem;
+  display:flex; flex-direction:column; align-items:center; gap:0.18rem;
+}
+.bottom-nav button .nav-icon { font-size:1.2rem; }
+.bottom-nav button.active { color:var(--gold-dark); }
+
+/* ===================== GROUP LAYOUT ===================== */
+#g-layout { display:grid; grid-template-columns:1fr 300px; gap:1rem; }
+@media(max-width:700px){ #g-layout { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER (Android/Desktop) -->
+<div id="install-banner">
+  <div class="ib-row">
+    <div class="ib-icon">✝️</div>
+    <div class="ib-text">
+      <strong>Installer l'application</strong>
+      Accédez à votre carnet même sans connexion.
+    </div>
+  </div>
+  <div class="ib-btns">
+    <button class="ib-btn primary" onclick="installApp()">Installer</button>
+    <button class="ib-btn secondary" onclick="dismissBanner()">Plus tard</button>
+  </div>
+</div>
+
+<!-- iOS INSTALL GUIDE -->
+<div id="ios-guide" onclick="this.classList.remove('show')">
+  <div class="ios-card" onclick="event.stopPropagation()">
+    <h3>✝ Installer l'application</h3>
+    <p>Suivez ces étapes pour ajouter Carnet de Prière sur votre écran d'accueil :</p>
+    <div class="ios-step">
+      <div class="step-icon">⬆️</div>
+      <div class="step-text"><strong>1. Appuyez sur « Partager »</strong>L'icône en bas de Safari (rectangle avec flèche)</div>
+    </div>
+    <div class="ios-step">
+      <div class="step-icon">➕</div>
+      <div class="step-text"><strong>2. « Sur l'écran d'accueil »</strong>Faites défiler et appuyez sur cette option</div>
+    </div>
+    <div class="ios-step">
+      <div class="step-icon">✅</div>
+      <div class="step-text"><strong>3. Appuyez sur « Ajouter »</strong>L'app apparaît sur votre écran comme une vraie app !</div>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:1.2rem;" onclick="document.getElementById('ios-guide').classList.remove('show')">Compris !</button>
+  </div>
+</div>
+
+<header>
+  <span class="cross-ornament">✝ ✝ ✝</span>
+  <h1>Carnet de Prière<em>Journal spirituel chrétien</em></h1>
+  <div class="header-verse" id="daily-verse">« Priez sans cesse. » — 1 Thessaloniciens 5:17</div>
+</header>
+
+<!-- Desktop nav -->
+<nav id="desktop-nav">
+  <button class="active" onclick="showTab('nouveau',this)"><span class="nav-icon">✍️</span>Nouveau</button>
+  <button onclick="showTab('journal',this)"><span class="nav-icon">📖</span>Journal</button>
+  <button onclick="showTab('stats',this)"><span class="nav-icon">📊</span>Progression</button>
+  <button onclick="showTab('groupe',this)"><span class="nav-icon">🕊️</span>Assemblée</button>
+  <button onclick="showTab('install',this)"><span class="nav-icon">📲</span>Installer</button>
+</nav>
+
+<main>
+
+<!-- ===== ONGLET NOUVEAU ===== -->
+<div id="tab-nouveau" class="tab-content active">
+  <div class="panel">
+    <div class="panel-title">✝ Nouveau compte rendu</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="f-date">
+      </div>
+      <div class="form-group">
+        <label>Heure</label>
+        <input type="time" id="f-heure">
+      </div>
+      <div class="form-group full">
+        <label>Titre / Intention principale</label>
+        <input type="text" id="f-titre" placeholder="Ex : Prière du matin, Intercession pour…">
+      </div>
+      <div class="form-group full">
+        <label>Type de prière</label>
+        <div class="prayer-types">
+          <button class="prayer-type-btn" onclick="toggleType(this)">🌅 Laudes (matin)</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">🌆 Vêpres (soir)</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">🌙 Complies (nuit)</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">💛 Louange</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">🙏 Intercession</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">🕯️ Repentance</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">📖 Lectio Divina</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">🌹 Chapelet / Rosaire</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">✝ Office divin</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">🤲 Action de grâce</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">🧘 Méditation</button>
+          <button class="prayer-type-btn" onclick="toggleType(this)">🎵 Adoration</button>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>État d'âme & ressenti</label>
+        <div class="mood-selector">
+          <button class="mood-btn" onclick="selectMood(this)" data-mood="serein"><span>😌</span>Serein</button>
+          <button class="mood-btn" onclick="selectMood(this)" data-mood="reconnaissant"><span>🙏</span>Reconnaissant</button>
+          <button class="mood-btn" onclick="selectMood(this)" data-mood="plein d'espoir"><span>✨</span>Espoir</button>
+          <button class="mood-btn" onclick="selectMood(this)" data-mood="touché"><span>💛</span>Touché</button>
+          <button class="mood-btn" onclick="selectMood(this)" data-mood="triste"><span>😢</span>Triste</button>
+          <button class="mood-btn" onclick="selectMood(this)" data-mood="troublé"><span>😟</span>Troublé</button>
+          <button class="mood-btn" onclick="selectMood(this)" data-mood="fatigué"><span>😴</span>Fatigué</button>
+          <button class="mood-btn" onclick="selectMood(this)" data-mood="en paix"><span>☮️</span>En paix</button>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Intentions de prière</label>
+        <textarea id="f-intentions" placeholder="Pour qui ou quoi avez-vous prié ? Personnes, situations, besoins…"></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Compte rendu & réflexions</label>
+        <textarea id="f-notes" style="min-height:130px;" placeholder="Comment s'est passée cette prière ? Paroles, images, impressions reçues, ce que Dieu vous a dit…"></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Verset ou citation inspirante</label>
+        <input type="text" id="f-verset" placeholder="Ex : Psaume 23:1 · Jean 3:16 · Romains 8:28…">
+      </div>
+      <div class="form-group">
+        <label>Durée (minutes)</label>
+        <input type="number" id="f-duree" min="1" max="300" placeholder="15">
+      </div>
+      <div class="form-group">
+        <label>Lieu</label>
+        <input type="text" id="f-lieu" placeholder="Maison · Église · Chapelle…">
+      </div>
+    </div>
+    <button class="btn-primary" onclick="saveEntry()" style="width:100%;">✝ Enregistrer cette prière</button>
+  </div>
+</div>
+
+<!-- ===== ONGLET JOURNAL ===== -->
+<div id="tab-journal" class="tab-content">
+  <div class="entries-header">
+    <div class="entries-count" id="entries-count">— entrées</div>
+    <div class="search-bar"><input type="text" id="search-input" placeholder="Rechercher…" oninput="renderEntries()"></div>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('tout',this)">Toutes</button>
+    <button class="filter-btn" onclick="setFilter('semaine',this)">Cette semaine</button>
+    <button class="filter-btn" onclick="setFilter('mois',this)">Ce mois</button>
+  </div>
+  <div id="entries-list"></div>
+</div>
+
+<!-- ===== ONGLET STATS ===== -->
+<div id="tab-stats" class="tab-content">
+  <div class="stats-grid" id="stats-grid"></div>
+  <div class="panel">
+    <div class="panel-title">Calendrier de fidélité</div>
+    <div id="calendar-container"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Progression — prières</div>
+    <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+      <button class="filter-btn active" onclick="setChartMode('semaines',this)">12 semaines</button>
+      <button class="filter-btn" onclick="setChartMode('mois',this)">12 mois</button>
+    </div>
+    <div id="progression-chart" style="width:100%;overflow-x:auto;"></div>
+    <div id="progression-legend" style="display:flex;gap:1.2rem;margin-top:0.8rem;flex-wrap:wrap;"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Ressentis fréquents</div>
+    <div id="mood-stats"></div>
+  </div>
+</div>
+
+<!-- ===== ONGLET GROUPE / ASSEMBLÉE ===== -->
+<div id="tab-groupe" class="tab-content">
+
+  <div id="groupe-accueil">
+    <div id="step-pseudo" class="panel" style="max-width:440px;margin:0 auto;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:0.6rem;">✝</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:300;color:var(--ink);margin-bottom:0.4rem;">Prière en Assemblée</div>
+      <div style="color:var(--text-light);font-size:0.85rem;margin-bottom:1.5rem;line-height:1.7;">« Là où deux ou trois sont réunis en mon nom,<br>je suis au milieu d'eux. » — Matthieu 18:20</div>
+      <div style="display:flex;flex-direction:column;gap:0.8rem;text-align:left;">
+        <div class="form-group">
+          <label>Votre prénom</label>
+          <input type="text" id="g-pseudo" placeholder="Ex : Marie, Pierre, Jean…" onkeydown="if(event.key==='Enter')validerPseudo()">
+        </div>
+        <button class="btn-primary" style="width:100%;margin-top:0;" onclick="validerPseudo()">Continuer →</button>
+      </div>
+    </div>
+
+    <div id="step-annuaire" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.6rem;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--ink);">
+          Bonjour <span id="g-pseudo-label" style="color:var(--gold-dark);font-style:italic;"></span> 🕊️
+        </div>
+        <button class="btn-secondary" onclick="resetPseudo()">Changer de prénom</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:1rem;">
+        <div class="panel" style="cursor:pointer;border-style:dashed;text-align:center;padding:1.5rem 1rem;margin-bottom:0;" onclick="showCreerGroupe()">
+          <div style="font-size:1.8rem;margin-bottom:0.5rem;">✝</div>
+          <div style="font-weight:500;font-size:0.9rem;color:var(--text);margin-bottom:0.2rem;">Créer une assemblée</div>
+          <div style="font-size:0.73rem;color:var(--text-light);">Invitez vos frères et sœurs</div>
+        </div>
+        <div class="panel" style="text-align:center;padding:1.5rem 1rem;margin-bottom:0;">
+          <div style="font-size:1.8rem;margin-bottom:0.5rem;">🔑</div>
+          <div style="font-weight:500;font-size:0.9rem;color:var(--text);margin-bottom:0.5rem;">Rejoindre par code</div>
+          <div style="display:flex;gap:0.4rem;">
+            <input type="text" id="g-code-join" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:0.15em;text-align:center;font-weight:600;font-size:0.95rem;flex:1;padding:0.5rem;">
+            <button class="btn-primary" style="margin-top:0;padding:0.5rem 0.8rem;" onclick="rejoindreGroupe()">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="modale-creer" style="display:none;" class="panel">
+        <div class="panel-title">Nouvelle assemblée</div>
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+          <div class="form-group">
+            <label>Nom de l'assemblée</label>
+            <input type="text" id="g-nom-groupe" placeholder="Ex : Famille Martin, Cellule jeunes, Groupe du mardi…">
+          </div>
+          <div style="display:flex;gap:0.6rem;">
+            <button class="btn-primary" style="margin-top:0;" onclick="creerGroupe()">✝ Créer</button>
+            <button class="btn-secondary" onclick="document.getElementById('modale-creer').style.display='none'">Annuler</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Assemblées actives</div>
+        <div id="g-annuaire-list"><div style="text-align:center;color:var(--text-light);padding:1.5rem;font-size:0.85rem;">Chargement…</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="groupe-salon" style="display:none;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.8rem;">
+      <div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--ink);" id="g-nom-affiche"></div>
+        <div style="font-size:0.72rem;color:var(--text-light);margin-top:0.15rem;display:flex;align-items:center;gap:0.5rem;">
+          Code :&nbsp;<strong id="g-code-affiche" style="letter-spacing:0.15em;color:var(--gold-dark);cursor:pointer;" onclick="copierCode()"></strong>
+          <span style="opacity:0.4;">·</span>
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--sage);display:inline-block;animation:pulse 2s infinite;"></span>
+          <span id="g-online-count" style="color:var(--sage);"></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <div id="g-membres-avatars" style="display:flex;"></div>
+        <button class="btn-secondary" onclick="quitterGroupe()">Quitter</button>
+      </div>
+    </div>
+
+    <div id="g-layout">
+      <div>
+        <div class="panel" style="padding:0;overflow:hidden;">
+          <div style="padding:0.9rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold-dark);">💬 Chat</div>
+            <div style="display:flex;gap:0.4rem;">
+              <button class="filter-btn active" onclick="switchChatView('chat',this)">Chat</button>
+              <button class="filter-btn" onclick="switchChatView('partages',this)">Partages</button>
+            </div>
+          </div>
+          <div id="g-chat-view">
+            <div id="g-chat-messages" style="height:320px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.6rem;"></div>
+            <div style="padding:0.8rem 1rem;border-top:1px solid var(--border);display:flex;gap:0.5rem;align-items:flex-end;">
+              <textarea id="g-chat-input" placeholder="Votre message… (↵ envoyer)" rows="1"
+                style="flex:1;min-height:38px;max-height:90px;resize:none;padding:0.5rem 0.8rem;font-size:0.85rem;"
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();envoyerChat();}this.style.height='auto';this.style.height=Math.min(this.scrollHeight,90)+'px';"></textarea>
+              <button class="btn-primary" style="margin-top:0;padding:0.55rem 1rem;" onclick="envoyerChat()">↑</button>
+            </div>
+          </div>
+          <div id="g-partages-view" style="display:none;">
+            <div style="padding:0.8rem 1rem;border-bottom:1px solid var(--border);display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <select id="g-type-partage" style="flex:1;min-width:130px;font-size:0.82rem;">
+                <option value="témoignage">💛 Témoignage</option>
+                <option value="demande">🙏 Demande de prière</option>
+                <option value="louange">✨ Louange</option>
+                <option value="verset">📖 Verset du jour</option>
+                <option value="action-de-grâce">🙌 Action de grâce</option>
+                <option value="encouragement">💌 Encouragement</option>
+              </select>
+              <input type="text" id="g-msg-input" placeholder="Partagez…" style="flex:2;min-width:160px;font-size:0.83rem;">
+              <button class="btn-primary" style="margin-top:0;padding:0.55rem 0.9rem;" onclick="publierMessage()">Publier</button>
+            </div>
+            <div id="g-messages-list" style="max-height:320px;overflow-y:auto;padding:0.8rem 1rem;"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.8rem;">
+        <div id="g-stats-groupe" style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;"></div>
+        <div class="panel">
+          <div class="panel-title" style="font-size:1.05rem;">🙏 Intentions</div>
+          <div style="display:flex;gap:0.4rem;margin-bottom:0.8rem;">
+            <input type="text" id="g-intention-input" placeholder="Nouvelle intention…" style="flex:1;font-size:0.82rem;" onkeydown="if(event.key==='Enter')ajouterIntention()">
+            <button class="btn-primary" style="margin-top:0;padding:0.5rem 0.7rem;" onclick="ajouterIntention()">+</button>
+          </div>
+          <div id="g-intentions-list" style="max-height:300px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ONGLET INSTALLER ===== -->
+<div id="tab-install" class="tab-content">
+  <div class="panel" style="text-align:center;max-width:480px;margin:0 auto;">
+    <div style="font-size:3rem;margin-bottom:0.8rem;">📲</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--ink);margin-bottom:0.5rem;">Installer l'application</div>
+    <div style="color:var(--text-light);font-size:0.88rem;line-height:1.7;margin-bottom:1.5rem;">
+      Installez le Carnet de Prière comme une vraie application sur votre téléphone ou ordinateur — <strong>sans passer par l'App Store ni le Play Store</strong>, gratuitement.
+    </div>
+    <div style="background:var(--parchment);border-radius:10px;padding:1.2rem;margin-bottom:1rem;text-align:left;">
+      <div style="font-weight:600;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-dark);margin-bottom:0.8rem;">📱 Sur iPhone / iPad (Safari)</div>
+      <div style="display:flex;flex-direction:column;gap:0.6rem;">
+        <div style="display:flex;gap:0.7rem;align-items:flex-start;">
+          <span style="background:var(--gold);color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;flex-shrink:0;margin-top:1px;">1</span>
+          <span style="font-size:0.83rem;">Ouvrez cette page dans <strong>Safari</strong> (pas Chrome)</span>
+        </div>
+        <div style="display:flex;gap:0.7rem;align-items:flex-start;">
+          <span style="background:var(--gold);color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;flex-shrink:0;margin-top:1px;">2</span>
+          <span style="font-size:0.83rem;">Appuyez sur <strong>⬆️ Partager</strong> (bouton en bas au centre)</span>
+        </div>
+        <div style="display:flex;gap:0.7rem;align-items:flex-start;">
+          <span style="background:var(--gold);color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;flex-shrink:0;margin-top:1px;">3</span>
+          <span style="font-size:0.83rem;">Choisissez <strong>« Sur l'écran d'accueil »</strong></span>
+        </div>
+        <div style="display:flex;gap:0.7rem;align-items:flex-start;">
+          <span style="background:var(--gold);color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;flex-shrink:0;margin-top:1px;">4</span>
+          <span style="font-size:0.83rem;">Appuyez sur <strong>Ajouter</strong> — c'est prêt !</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--parchment);border-radius:10px;padding:1.2rem;margin-bottom:1rem;text-align:left;">
+      <div style="font-weight:600;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-dark);margin-bottom:0.8rem;">🤖 Sur Android (Chrome)</div>
+      <div style="display:flex;flex-direction:column;gap:0.6rem;">
+        <div style="display:flex;gap:0.7rem;align-items:flex-start;">
+          <span style="background:var(--gold);color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;flex-shrink:0;margin-top:1px;">1</span>
+          <span style="font-size:0.83rem;">Une bannière <strong>« Installer »</strong> apparaîtra automatiquement en bas</span>
+        </div>
+        <div style="display:flex;gap:0.7rem;align-items:flex-start;">
+          <span style="background:var(--gold);color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;flex-shrink:0;margin-top:1px;">2</span>
+          <span style="font-size:0.83rem;">Sinon : menu <strong>⋮ → Ajouter à l'écran d'accueil</strong></span>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--parchment);border-radius:10px;padding:1.2rem;text-align:left;">
+      <div style="font-weight:600;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-dark);margin-bottom:0.8rem;">💻 Sur ordinateur (Chrome / Edge)</div>
+      <div style="display:flex;gap:0.7rem;align-items:flex-start;">
+        <span style="background:var(--gold);color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;flex-shrink:0;margin-top:1px;">1</span>
+        <span style="font-size:0.83rem;">Cliquez sur l'icône <strong>⊕</strong> dans la barre d'adresse, puis <strong>Installer</strong></span>
+      </div>
+    </div>
+    <div id="install-btn-container" style="margin-top:1.2rem;display:none;">
+      <button class="btn-primary" style="width:100%;" onclick="installApp()">📲 Installer maintenant</button>
+    </div>
+    <div style="margin-top:1rem;font-size:0.75rem;color:var(--text-light);opacity:0.7;">
+      ✝ Gratuit · Aucune inscription · Fonctionne hors-ligne · Vos données restent sur votre appareil
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- Bottom navigation (mobile) -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="active" onclick="showTab('nouveau',this)"><span class="nav-icon">✍️</span>Nouveau</button>
+  <button onclick="showTab('journal',this)"><span class="nav-icon">📖</span>Journal</button>
+  <button onclick="showTab('stats',this)"><span class="nav-icon">📊</span>Stats</button>
+  <button onclick="showTab('groupe',this)"><span class="nav-icon">🕊️</span>Assemblée</button>
+  <button onclick="showTab('install',this)"><span class="nav-icon">📲</span>Installer</button>
+</nav>
+<div class="bottom-nav-spacer"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// CORE
+// ============================================================
+let entries = [];
+let currentFilter = 'tout';
+let chartMode = 'semaines';
+let deferredPrompt = null;
+
+const DAILY_VERSES = [
+  '« Priez sans cesse. » — 1 Thessaloniciens 5:17',
+  '« Je suis le chemin, la vérité et la vie. » — Jean 14:6',
+  '« L\'Éternel est mon berger : je ne manquerai de rien. » — Psaume 23:1',
+  '« Tout est possible à celui qui croit. » — Marc 9:23',
+  '« Car Dieu a tant aimé le monde qu\'il a donné son Fils unique. » — Jean 3:16',
+  '« Je peux tout par celui qui me fortifie. » — Philippiens 4:13',
+  '« Venez à moi, vous tous qui êtes fatigués… » — Matthieu 11:28',
+  '« Ma grâce te suffit. » — 2 Corinthiens 12:9',
+  '« Ta parole est une lampe à mes pieds. » — Psaume 119:105',
+  '« Cherchez d\'abord le royaume de Dieu. » — Matthieu 6:33',
+  '« Le Seigneur est proche de ceux qui ont le cœur brisé. » — Psaume 34:18',
+  '« Dieu est amour. » — 1 Jean 4:8',
+];
+
+function setDailyVerse() {
+  const day = new Date().getDay();
+  document.getElementById('daily-verse').textContent = DAILY_VERSES[day % DAILY_VERSES.length];
+}
+
+async function init() {
+  setDailyVerse();
+  try {
+    const r = await window.storage.get('entries_chr');
+    if (r?.value) entries = JSON.parse(r.value);
+  } catch(e) { entries = []; }
+  const now = new Date();
+  document.getElementById('f-date').value = now.toISOString().split('T')[0];
+  document.getElementById('f-heure').value = now.toTimeString().slice(0,5);
+  renderEntries();
+  renderStats();
+  await initGroupe();
+  setupPWA();
+}
+
+// ============================================================
+// TAB NAVIGATION
+// ============================================================
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  // Highlight both desktop and mobile navs
+  document.querySelectorAll(`button[onclick*="'${tab}'"]`).forEach(b => b.classList.add('active'));
+  if (tab === 'journal') renderEntries();
+  if (tab === 'stats') renderStats();
+  if (tab === 'groupe') chargerGroupe();
+  if (tab !== 'groupe') stopPolling();
+}
+
+// ============================================================
+// FORM — NEW ENTRY
+// ============================================================
+function toggleType(btn) { btn.classList.toggle('selected'); }
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+async function saveEntry() {
+  const titre = document.getElementById('f-titre').value.trim();
+  const date = document.getElementById('f-date').value;
+  if (!date) return showToast('⚠️ Saisissez une date.');
+  if (!titre) return showToast('⚠️ Saisissez un titre.');
+  const types = [...document.querySelectorAll('.prayer-type-btn.selected')].map(b => b.textContent.trim());
+  const moodBtn = document.querySelector('.mood-btn.selected');
+  entries.unshift({
+    id: Date.now(),
+    date, heure: document.getElementById('f-heure').value,
+    titre, types,
+    mood: moodBtn?.dataset.mood || null,
+    moodIcon: moodBtn?.querySelector('span')?.textContent || '',
+    intentions: document.getElementById('f-intentions').value.trim(),
+    notes: document.getElementById('f-notes').value.trim(),
+    verset: document.getElementById('f-verset').value.trim(),
+    duree: document.getElementById('f-duree').value,
+    lieu: document.getElementById('f-lieu').value.trim(),
+  });
+  await persistEntries();
+  resetForm();
+  showToast('✝ Prière enregistrée avec soin.');
+}
+
+async function persistEntries() {
+  try { await window.storage.set('entries_chr', JSON.stringify(entries)); } catch(e) {}
+}
+
+function resetForm() {
+  ['f-titre','f-intentions','f-notes','f-verset','f-lieu','f-duree'].forEach(id => document.getElementById(id).value = '');
+  const now = new Date();
+  document.getElementById('f-date').value = now.toISOString().split('T')[0];
+  document.getElementById('f-heure').value = now.toTimeString().slice(0,5);
+  document.querySelectorAll('.prayer-type-btn.selected,.mood-btn.selected').forEach(b => b.classList.remove('selected'));
+}
+
+// ============================================================
+// JOURNAL
+// ============================================================
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-bar .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEntries();
+}
+
+function filterByDate(e) {
+  const d = new Date(e.date + 'T12:00:00'), now = new Date();
+  if (currentFilter === 'semaine') { const w = new Date(now); w.setDate(now.getDate()-7); return d >= w; }
+  if (currentFilter === 'mois') return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  return true;
+}
+
+function renderEntries() {
+  const search = (document.getElementById('search-input')?.value||'').toLowerCase();
+  const filtered = entries.filter(e => filterByDate(e) && (!search || (e.titre+e.notes+e.intentions+e.types.join('')).toLowerCase().includes(search)));
+  document.getElementById('entries-count').textContent = `${filtered.length} entrée${filtered.length!==1?'s':''}`;
+  const list = document.getElementById('entries-list');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📖</div><p>Aucune prière enregistrée encore.<br><em>Que votre première entrée soit une bénédiction.</em></p></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(e => `
+    <div class="entry-card">
+      <div class="entry-actions">
+        <button class="btn-icon delete" onclick="deleteEntry(${e.id})">🗑️</button>
+      </div>
+      <div class="entry-meta">
+        <div class="entry-date">${fmtDate(e.date)}${e.heure?' · '+e.heure:''}</div>
+        ${e.lieu?`<span class="tag">📍 ${e.lieu}</span>`:''}
+        ${e.duree?`<span class="tag">⏱ ${e.duree} min</span>`:''}
+        <div class="entry-tags">${e.types.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        ${e.moodIcon?`<div class="entry-mood-icon" title="${e.mood}">${e.moodIcon}</div>`:''}
+      </div>
+      <div class="entry-title">${e.titre}</div>
+      ${e.notes?`<div class="entry-notes">${e.notes}</div>`:''}
+      ${e.intentions?`<div class="entry-extra"><strong>Intentions</strong>${e.intentions}</div>`:''}
+      ${e.verset?`<div class="entry-extra"><strong>📖 Verset</strong><em>${e.verset}</em></div>`:''}
+    </div>`).join('');
+}
+
+async function deleteEntry(id) {
+  if (!confirm('Supprimer cette entrée ?')) return;
+  entries = entries.filter(e => e.id !== id);
+  await persistEntries();
+  renderEntries();
+  showToast('Entrée supprimée.');
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function renderStats() {
+  const now = new Date();
+  const thisMonth = entries.filter(e => { const d=new Date(e.date+'T12:00:00'); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); }).length;
+  const totalMin = entries.reduce((s,e)=>s+(parseInt(e.duree)||0),0);
+  const streak = computeStreak();
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-number">${entries.length}</div><div class="stat-label">Prières totales</div></div>
+    <div class="stat-card"><div class="stat-number">${thisMonth}</div><div class="stat-label">Ce mois</div></div>
+    <div class="stat-card"><div class="stat-number">${streak}</div><div class="stat-label">🔥 Jours consécutifs</div></div>
+    <div class="stat-card"><div class="stat-number">${totalMin}</div><div class="stat-label">Minutes totales</div></div>`;
+  renderCalendar();
+  renderProgressionChart();
+  renderMoodStats();
+}
+
+function renderCalendar() {
+  const now = new Date(), year=now.getFullYear(), month=now.getMonth();
+  const first=new Date(year,month,1), last=new Date(year,month+1,0);
+  const startDow=(first.getDay()+6)%7;
+  const prayed = new Set(entries.filter(e=>{const d=new Date(e.date+'T12:00:00');return d.getMonth()===month&&d.getFullYear()===year;}).map(e=>new Date(e.date+'T12:00:00').getDate()));
+  const days=['L','M','M','J','V','S','D'];
+  let html=`<div style="text-align:center;color:var(--gold-dark);font-family:'Cormorant Garamond',serif;margin-bottom:0.6rem;font-style:italic;">${first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</div><div class="calendar-grid">`;
+  html+=days.map(d=>`<div class="cal-header">${d}</div>`).join('');
+  for(let i=0;i<startDow;i++) html+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=last.getDate();d++){
+    const today=d===now.getDate(), has=prayed.has(d);
+    html+=`<div class="cal-day ${has?'has-entry':''} ${today&&!has?'today':''}">${d}</div>`;
+  }
+  html+='</div>';
+  document.getElementById('calendar-container').innerHTML=html;
+}
+
+function setChartMode(mode,btn) {
+  chartMode=mode;
+  btn.closest('.panel').querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProgressionChart();
+}
+
+function renderProgressionChart() {
+  const container=document.getElementById('progression-chart');
+  const legend=document.getElementById('progression-legend');
+  if(!container) return;
+  const now=new Date(); let labels=[],counts=[],minutes=[];
+  if(chartMode==='semaines'){
+    for(let w=11;w>=0;w--){
+      const ws=new Date(now); ws.setDate(now.getDate()-now.getDay()+1-w*7); ws.setHours(0,0,0,0);
+      const we=new Date(ws); we.setDate(ws.getDate()+6); we.setHours(23,59,59,999);
+      const we2=entries.filter(e=>{const d=new Date(e.date+'T12:00:00');return d>=ws&&d<=we;});
+      labels.push(ws.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}));
+      counts.push(we2.length); minutes.push(we2.reduce((s,e)=>s+(parseInt(e.duree)||0),0));
+    }
+  } else {
+    for(let m=11;m>=0;m--){
+      const d=new Date(now.getFullYear(),now.getMonth()-m,1);
+      const me=entries.filter(e=>{const ed=new Date(e.date+'T12:00:00');return ed.getMonth()===d.getMonth()&&ed.getFullYear()===d.getFullYear();});
+      labels.push(d.toLocaleDateString('fr-FR',{month:'short',year:'2-digit'}));
+      counts.push(me.length); minutes.push(me.reduce((s,e)=>s+(parseInt(e.duree)||0),0));
+    }
+  }
+  const maxC=Math.max(...counts,1), maxM=Math.max(...minutes,1);
+  const W=760,H=200,pL=30,pR=14,pT=18,pB=46,cW=W-pL-pR,cH=H-pT-pB,n=labels.length,sX=cW/(n-1||1);
+  const pts=counts.map((c,i)=>({x:pL+i*sX,y:pT+cH-(c/maxC)*cH}));
+  const ptM=minutes.map((m,i)=>({x:pL+i*sX,y:pT+cH-(m/maxM)*cH}));
+  const pd=pts.map((p,i)=>i===0?`M${p.x},${p.y}`:`C${pts[i-1].x+sX*.4},${pts[i-1].y} ${p.x-sX*.4},${p.y} ${p.x},${p.y}`).join(' ');
+  const pm=ptM.map((p,i)=>i===0?`M${p.x},${p.y}`:`C${ptM[i-1].x+sX*.4},${ptM[i-1].y} ${p.x-sX*.4},${p.y} ${p.x},${p.y}`).join(' ');
+  const aD=pd+` L${pts[n-1].x},${pT+cH} L${pts[0].x},${pT+cH} Z`;
+  const yL=[0,.25,.5,.75,1].map(r=>({y:pT+cH-r*cH,v:Math.round(r*maxC)}));
+  container.innerHTML=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+    <defs>
+      <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9a96e" stop-opacity=".22"/><stop offset="100%" stop-color="#c9a96e" stop-opacity="0"/></linearGradient>
+      <filter id="gl"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    ${yL.map(l=>`<line x1="${pL}" y1="${l.y}" x2="${W-pR}" y2="${l.y}" stroke="rgba(201,169,110,.13)" stroke-width="1" stroke-dasharray="4,4"/>
+    <text x="${pL-5}" y="${l.y+4}" text-anchor="end" font-size="9" fill="#6b5c40" font-family="Jost">${l.v}</text>`).join('')}
+    <path d="${aD}" fill="url(#ag)"/>
+    <path d="${pm}" fill="none" stroke="#7a9e7e" stroke-width="1.5" stroke-dasharray="5,3" opacity=".65"/>
+    <path d="${pd}" fill="none" stroke="#c9a96e" stroke-width="2.5" stroke-linecap="round" filter="url(#gl)"/>
+    ${pts.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="3.8" fill="white" stroke="#c9a96e" stroke-width="2"/>
+    ${counts[i]>0?`<circle cx="${p.x}" cy="${p.y}" r="2.2" fill="#c9a96e"/>`:''}`).join('')}
+    ${labels.map((l,i)=>{const show=n<=6||i%Math.ceil(n/6)===0||i===n-1;return show?`<text x="${pL+i*sX}" y="${H-6}" text-anchor="middle" font-size="8.5" fill="#6b5c40" font-family="Jost" transform="rotate(-18,${pL+i*sX},${H-6})">${l}</text>`:''}).join('')}
+    ${pts.map((p,i)=>counts[i]>0?`<text x="${p.x}" y="${p.y-9}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#8a6f3e" font-family="Jost">${counts[i]}</text>`:'').join('')}
+  </svg>`;
+  const avg=counts.filter(c=>c>0).length?(counts.reduce((a,b)=>a+b,0)/counts.filter(c=>c>0).length).toFixed(1):'0';
+  legend.innerHTML=`
+    <div style="display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--text-light);">
+      <svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#c9a96e" stroke-width="2.5"/></svg>
+      Prières (moy. ${avg}/${chartMode==='semaines'?'sem.':'mois'})
+    </div>
+    <div style="display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--text-light);">
+      <svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="#7a9e7e" stroke-width="1.5" stroke-dasharray="4,3"/></svg>
+      Minutes (normalisé)
+    </div>
+    <div style="font-size:.75rem;color:var(--text-light);">🔥 Série : <strong style="color:var(--gold-dark);">${computeStreak()} jour${computeStreak()!==1?'s':''}</strong></div>`;
+}
+
+function renderMoodStats() {
+  const mc={};
+  entries.forEach(e=>{ if(e.mood) mc[e.mood]=(mc[e.mood]||0)+1; });
+  const sorted=Object.entries(mc).sort((a,b)=>b[1]-a[1]);
+  if(!sorted.length){ document.getElementById('mood-stats').innerHTML='<p style="color:var(--text-light);font-size:.88rem;">Aucun ressenti enregistré encore.</p>'; return; }
+  const max=sorted[0][1];
+  document.getElementById('mood-stats').innerHTML=sorted.map(([mood,count])=>{
+    const pct=Math.round((count/max)*100);
+    const icon=entries.find(e=>e.mood===mood)?.moodIcon||'';
+    return `<div style="margin-bottom:.85rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.28rem;">
+        <span style="font-size:.83rem;color:var(--text);">${icon} ${mood}</span>
+        <span style="font-size:.75rem;color:var(--text-light);">${count}×</span>
+      </div>
+      <div style="height:5px;background:var(--parchment-dark);border-radius:3px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:var(--gold);border-radius:3px;"></div>
+      </div></div>`;
+  }).join('');
+}
+
+function computeStreak() {
+  if(!entries.length) return 0;
+  const dates=[...new Set(entries.map(e=>e.date))].sort().reverse();
+  let streak=0, cursor=new Date();
+  for(let i=0;i<365;i++){
+    const ds=cursor.toISOString().split('T')[0];
+    if(dates.includes(ds)){ streak++; cursor.setDate(cursor.getDate()-1); }
+    else if(i===0){ cursor.setDate(cursor.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+// ============================================================
+// GROUPE / ASSEMBLÉE
+// ============================================================
+let groupeState=null, chatPollingInterval=null, currentChatView='chat';
+const AVATAR_COLORS=['#c9a96e','#7a9e7e','#9e7ab0','#e8a87c','#4a6fa5','#c97a7a','#8ab07a','#8b2635'];
+const INDEX_KEY='chr_groupes_index';
+
+const genCode=()=>Math.random().toString(36).substring(2,8).toUpperCase();
+const genMId=()=>'u_'+Date.now()+'_'+Math.random().toString(36).substring(2,6);
+function aColor(str){let h=0;for(let c of str)h=(h*31+c.charCodeAt(0))%AVATAR_COLORS.length;return AVATAR_COLORS[h];}
+const aInit=n=>n.trim().substring(0,2).toUpperCase();
+
+function validerPseudo(){
+  const p=document.getElementById('g-pseudo').value.trim();
+  if(!p) return showToast('⚠️ Entrez votre prénom.');
+  document.getElementById('g-pseudo-label').textContent=p;
+  document.getElementById('step-pseudo').style.display='none';
+  document.getElementById('step-annuaire').style.display='block';
+  chargerAnnuaire();
+}
+function resetPseudo(){ document.getElementById('step-pseudo').style.display='block'; document.getElementById('step-annuaire').style.display='none'; }
+function showCreerGroupe(){ const m=document.getElementById('modale-creer'); m.style.display=m.style.display==='none'?'block':'none'; }
+function switchChatView(view,btn){
+  currentChatView=view;
+  btn.closest('.panel').querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('g-chat-view').style.display=view==='chat'?'block':'none';
+  document.getElementById('g-partages-view').style.display=view==='partages'?'block':'none';
+}
+
+async function chargerAnnuaire(){
+  const el=document.getElementById('g-annuaire-list');
+  try {
+    const r=await window.storage.get(INDEX_KEY,true);
+    const codes=r?JSON.parse(r.value):[];
+    if(!codes.length){ el.innerHTML=`<div style="text-align:center;padding:1.5rem;color:var(--text-light);font-style:italic;font-family:'Cormorant Garamond',serif;">Aucune assemblée encore. Créez la première !</div>`; return; }
+    const groups=await Promise.all(codes.map(async code=>{ try{ const r2=await window.storage.get(`chr_groupe_${code}`,true); return r2?JSON.parse(r2.value):null; }catch(e){return null;} }));
+    const valid=groups.filter(Boolean);
+    if(!valid.length){ el.innerHTML=`<div style="text-align:center;padding:1rem;color:var(--text-light);">Aucune assemblée active.</div>`; return; }
+    el.innerHTML=valid.map(g=>`
+      <div class="groupe-card" onclick="rejoindreGroupePublic('${g.code}')">
+        <div class="gc-icon">✝</div>
+        <div class="gc-body">
+          <div class="gc-name">${g.nom}</div>
+          <div class="gc-meta">${g.membres.length} membre${g.membres.length>1?'s':''} · Code : <strong style="letter-spacing:.1em;">${g.code}</strong></div>
+        </div>
+        <button class="gc-join-btn">Rejoindre →</button>
+      </div>`).join('');
+  } catch(e){ el.innerHTML=`<div style="text-align:center;padding:1rem;color:var(--text-light);">Impossible de charger.</div>`; }
+}
+
+async function addToIndex(code){
+  try{ const r=await window.storage.get(INDEX_KEY,true); const codes=r?JSON.parse(r.value):[]; if(!codes.includes(code)){codes.push(code);await window.storage.set(INDEX_KEY,JSON.stringify(codes),true);} }catch(e){}
+}
+
+async function creerGroupe(){
+  const pseudo=document.getElementById('g-pseudo').value.trim();
+  const nom=document.getElementById('g-nom-groupe').value.trim()||`Assemblée de ${pseudo}`;
+  if(!pseudo) return showToast('⚠️ Entrez votre prénom.');
+  const code=genCode(), memberId=genMId();
+  const data={ code, nom, membres:[{id:memberId,pseudo,joinedAt:Date.now(),lastSeen:Date.now()}], intentions:[], messages:[], chat:[], createdAt:Date.now() };
+  try{
+    await window.storage.set(`chr_groupe_${code}`,JSON.stringify(data),true);
+    await addToIndex(code);
+    groupeState={code,nom,pseudo,memberId};
+    await window.storage.set('chr_mon_groupe',JSON.stringify(groupeState));
+    entrerDansSalon(data);
+    showToast(`✝ Assemblée créée ! Code : ${code}`);
+  }catch(e){ showToast('Erreur lors de la création.'); }
+}
+
+async function rejoindreGroupe(){
+  const pseudo=document.getElementById('g-pseudo').value.trim();
+  const code=document.getElementById('g-code-join').value.trim().toUpperCase();
+  if(!pseudo) return showToast('⚠️ Entrez votre prénom.');
+  if(code.length<6) return showToast('⚠️ Code à 6 caractères requis.');
+  await rejoindreAvecCode(pseudo,code);
+}
+async function rejoindreGroupePublic(code){ const p=document.getElementById('g-pseudo').value.trim(); if(!p) return showToast('⚠️ Entrez votre prénom d\'abord.'); await rejoindreAvecCode(p,code); }
+
+async function rejoindreAvecCode(pseudo,code){
+  try{
+    const r=await window.storage.get(`chr_groupe_${code}`,true);
+    if(!r) return showToast('❌ Assemblée introuvable.');
+    const data=JSON.parse(r.value);
+    let m=data.membres.find(m=>m.pseudo===pseudo);
+    let memberId;
+    if(!m){ memberId=genMId(); m={id:memberId,pseudo,joinedAt:Date.now(),lastSeen:Date.now()}; data.membres.push(m); if(!data.chat)data.chat=[]; data.chat.push({id:'sys_'+Date.now(),type:'system',texte:`${pseudo} a rejoint l'assemblée ✝`,createdAt:Date.now()}); await window.storage.set(`chr_groupe_${code}`,JSON.stringify(data),true); }
+    else{ memberId=m.id; }
+    groupeState={code,nom:data.nom,pseudo,memberId};
+    await window.storage.set('chr_mon_groupe',JSON.stringify(groupeState));
+    entrerDansSalon(data);
+    showToast(`✝ Bienvenue dans ${data.nom} !`);
+  }catch(e){ showToast('Erreur de connexion.'); }
+}
+
+function entrerDansSalon(data){
+  document.getElementById('groupe-accueil').style.display='none';
+  document.getElementById('groupe-salon').style.display='block';
+  afficherSalon(data);
+  startPolling();
+}
+
+function afficherSalon(data){
+  document.getElementById('g-nom-affiche').textContent=data.nom;
+  document.getElementById('g-code-affiche').textContent=groupeState.code;
+  const now=Date.now();
+  const online=data.membres.filter(m=>m.lastSeen&&(now-m.lastSeen)<10*60*1000).length;
+  document.getElementById('g-online-count').textContent=`${online} en ligne · ${data.membres.length} membres`;
+  document.getElementById('g-membres-avatars').innerHTML=data.membres.slice(0,7).map(m=>`<div class="avatar-chip" style="background:${aColor(m.id)}" title="${m.pseudo}">${aInit(m.pseudo)}</div>`).join('')+(data.membres.length>7?`<div class="avatar-chip" style="background:#aaa">+${data.membres.length-7}</div>`:'');
+  renderChat(data.chat||[]);
+  renderIntentions(data.intentions||[]);
+  renderMessages(data.messages||[]);
+  renderGroupStats(data);
+}
+
+function startPolling(){ stopPolling(); chatPollingInterval=setInterval(pollGroupe,3000); updatePresence(); }
+function stopPolling(){ if(chatPollingInterval){clearInterval(chatPollingInterval);chatPollingInterval=null;} }
+
+async function pollGroupe(){
+  if(!groupeState) return;
+  try{
+    const r=await window.storage.get(`chr_groupe_${groupeState.code}`,true);
+    if(!r) return;
+    const data=JSON.parse(r.value);
+    const chatEl=document.getElementById('g-chat-messages');
+    const atBottom=chatEl&&(chatEl.scrollHeight-chatEl.scrollTop-chatEl.clientHeight<60);
+    afficherSalon(data);
+    if(atBottom&&chatEl) chatEl.scrollTop=chatEl.scrollHeight;
+  }catch(e){}
+}
+
+async function updatePresence(){
+  if(!groupeState) return;
+  try{
+    const r=await window.storage.get(`chr_groupe_${groupeState.code}`,true);
+    if(!r) return;
+    const data=JSON.parse(r.value);
+    const m=data.membres.find(m=>m.id===groupeState.memberId);
+    if(m){ m.lastSeen=Date.now(); await window.storage.set(`chr_groupe_${groupeState.code}`,JSON.stringify(data),true); }
+  }catch(e){}
+  setTimeout(updatePresence,30000);
+}
+
+async function envoyerChat(){
+  const input=document.getElementById('g-chat-input');
+  const texte=input.value.trim();
+  if(!texte||!groupeState) return;
+  input.value=''; input.style.height='auto';
+  try{
+    const r=await window.storage.get(`chr_groupe_${groupeState.code}`,true);
+    const data=JSON.parse(r.value);
+    if(!data.chat) data.chat=[];
+    data.chat.push({id:'c_'+Date.now(),texte,author:groupeState.pseudo,authorId:groupeState.memberId,createdAt:Date.now()});
+    await window.storage.set(`chr_groupe_${groupeState.code}`,JSON.stringify(data),true);
+    const chatEl=document.getElementById('g-chat-messages');
+    renderChat(data.chat);
+    if(chatEl) chatEl.scrollTop=chatEl.scrollHeight;
+  }catch(e){ showToast('Erreur envoi.'); }
+}
+
+function renderChat(chat){
+  const el=document.getElementById('g-chat-messages');
+  if(!el) return;
+  const atBot=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+  if(!chat.length){ el.innerHTML=`<div style="margin:auto;text-align:center;color:var(--text-light);font-style:italic;font-family:'Cormorant Garamond',serif;">Aucun message encore. Commencez par saluer vos frères et sœurs 🕊️</div>`; return; }
+  let html='', lastDate=null;
+  for(const msg of chat){
+    const d=new Date(msg.createdAt);
+    const ds=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    if(ds!==lastDate){ html+=`<div class="chat-date-sep">— ${ds} —</div>`; lastDate=ds; }
+    if(msg.type==='system'){ html+=`<div class="chat-date-sep" style="color:var(--sage);">${msg.texte}</div>`; }
+    else{
+      const me=msg.authorId===groupeState?.memberId;
+      const t=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      html+=`<div class="chat-bubble ${me?'me':''}">
+        ${!me?`<div class="avatar-chip" style="background:${aColor(msg.authorId)};width:24px;height:24px;font-size:.62rem;flex-shrink:0;margin-left:0;">${aInit(msg.author)}</div>`:''}
+        <div class="bubble-body">
+          ${!me?`<div class="bubble-author">${msg.author}</div>`:''}
+          <div class="bubble-text">${msg.texte.replace(/</g,'&lt;')}</div>
+          <div class="bubble-time">${t}</div>
+        </div></div>`;
+    }
+  }
+  el.innerHTML=html;
+  if(atBot) el.scrollTop=el.scrollHeight;
+}
+
+function renderIntentions(intentions){
+  const el=document.getElementById('g-intentions-list');
+  if(!el) return;
+  if(!intentions.length){ el.innerHTML=`<div style="text-align:center;padding:1rem;color:var(--text-light);font-size:.82rem;font-style:italic;">Aucune intention partagée.</div>`; return; }
+  el.innerHTML=intentions.slice().reverse().map(int=>{
+    const pByMe=int.prayedBy?.includes(groupeState.memberId);
+    const count=int.prayedBy?.length||0;
+    return `<div class="intention-card">
+      <div class="avatar-chip" style="background:${aColor(int.authorId)};width:26px;height:26px;font-size:.62rem;flex-shrink:0;margin-left:0;">${aInit(int.author)}</div>
+      <div class="ic-body">
+        <div class="ic-text">🙏 ${int.texte}</div>
+        <div class="ic-meta">${int.author} · ${count>0?`✝ ${count} prière${count>1?'s':''}`:'Pas encore prié'}</div>
+      </div>
+      <button class="ic-pray-btn ${pByMe?'prayed':''}" onclick="prierpour('${int.id}')">${pByMe?'✝ Prié':'🙏 Je prie'}</button>
+    </div>`;
+  }).join('');
+}
+
+async function ajouterIntention(){
+  const texte=document.getElementById('g-intention-input').value.trim();
+  if(!texte||!groupeState) return;
+  try{
+    const r=await window.storage.get(`chr_groupe_${groupeState.code}`,true);
+    const data=JSON.parse(r.value);
+    if(!data.intentions) data.intentions=[];
+    data.intentions.push({id:'int_'+Date.now(),texte,author:groupeState.pseudo,authorId:groupeState.memberId,createdAt:Date.now(),prayedBy:[]});
+    if(!data.chat) data.chat=[];
+    data.chat.push({id:'c_'+Date.now(),type:'system',texte:`${groupeState.pseudo} a partagé une intention : "${texte.substring(0,40)}"`,createdAt:Date.now()});
+    await window.storage.set(`chr_groupe_${groupeState.code}`,JSON.stringify(data),true);
+    document.getElementById('g-intention-input').value='';
+    afficherSalon(data);
+  }catch(e){ showToast('Erreur.'); }
+}
+
+async function prierpour(id){
+  if(!groupeState) return;
+  try{
+    const r=await window.storage.get(`chr_groupe_${groupeState.code}`,true);
+    const data=JSON.parse(r.value);
+    const int=data.intentions.find(i=>i.id===id);
+    if(!int) return;
+    if(!int.prayedBy) int.prayedBy=[];
+    const idx=int.prayedBy.indexOf(groupeState.memberId);
+    if(idx===-1) int.prayedBy.push(groupeState.memberId); else int.prayedBy.splice(idx,1);
+    await window.storage.set(`chr_groupe_${groupeState.code}`,JSON.stringify(data),true);
+    afficherSalon(data);
+  }catch(e){}
+}
+
+function renderMessages(messages){
+  const el=document.getElementById('g-messages-list');
+  if(!el) return;
+  if(!messages.length){ el.innerHTML=`<div style="text-align:center;padding:1.5rem;color:var(--text-light);font-style:italic;font-family:'Cormorant Garamond',serif;">Partagez un témoignage ou une louange à Dieu…</div>`; return; }
+  const icons={témoignage:'💛',demande:'🙏',louange:'✨',verset:'📖','action-de-grâce':'🙌',encouragement:'💌'};
+  el.innerHTML=messages.slice().reverse().map(msg=>{
+    const reactions=msg.reactions||{};
+    const emojis=['🙏','❤️','✝','🕊️'];
+    return `<div class="message-card type-${msg.type}">
+      <div class="mc-header">
+        <div class="mc-avatar" style="background:${aColor(msg.authorId)}">${aInit(msg.author)}</div>
+        <div class="mc-author">${msg.author}</div>
+        <div class="mc-type">${icons[msg.type]||''} ${msg.type}</div>
+        <div class="mc-time">${fmtCourt(msg.createdAt)}</div>
+      </div>
+      <div class="mc-text">${msg.texte}</div>
+      <div class="mc-reactions">
+        ${emojis.map(e=>{const rc=(reactions[e]||[]).length;const rd=(reactions[e]||[]).includes(groupeState.memberId);return `<button class="reaction-btn ${rd?'reacted':''}" onclick="reagir('${msg.id}','${e}')">${e}${rc>0?' '+rc:''}</button>`;}).join('')}
+      </div></div>`;
+  }).join('');
+}
+
+async function publierMessage(){
+  const texte=document.getElementById('g-msg-input').value.trim();
+  const type=document.getElementById('g-type-partage').value;
+  if(!texte||!groupeState) return;
+  try{
+    const r=await window.storage.get(`chr_groupe_${groupeState.code}`,true);
+    const data=JSON.parse(r.value);
+    if(!data.messages) data.messages=[];
+    data.messages.push({id:'msg_'+Date.now(),texte,type,author:groupeState.pseudo,authorId:groupeState.memberId,createdAt:Date.now(),reactions:{}});
+    const icons={témoignage:'💛',demande:'🙏',louange:'✨',verset:'📖','action-de-grâce':'🙌',encouragement:'💌'};
+    if(!data.chat)data.chat=[];
+    data.chat.push({id:'c_'+Date.now(),type:'system',texte:`${groupeState.pseudo} a partagé ${icons[type]||''} ${type}`,createdAt:Date.now()});
+    await window.storage.set(`chr_groupe_${groupeState.code}`,JSON.stringify(data),true);
+    document.getElementById('g-msg-input').value='';
+    afficherSalon(data);
+    showToast('✝ Partagé avec l\'assemblée.');
+  }catch(e){ showToast('Erreur.'); }
+}
+
+async function reagir(msgId,emoji){
+  if(!groupeState) return;
+  try{
+    const r=await window.storage.get(`chr_groupe_${groupeState.code}`,true);
+    const data=JSON.parse(r.value);
+    const msg=data.messages.find(m=>m.id===msgId);
+    if(!msg) return;
+    if(!msg.reactions) msg.reactions={};
+    if(!msg.reactions[emoji]) msg.reactions[emoji]=[];
+    const idx=msg.reactions[emoji].indexOf(groupeState.memberId);
+    if(idx===-1) msg.reactions[emoji].push(groupeState.memberId); else msg.reactions[emoji].splice(idx,1);
+    await window.storage.set(`chr_groupe_${groupeState.code}`,JSON.stringify(data),true);
+    afficherSalon(data);
+  }catch(e){}
+}
+
+function renderGroupStats(data){
+  const el=document.getElementById('g-stats-groupe');
+  if(!el) return;
+  const tot=(data.intentions||[]).reduce((s,i)=>s+(i.prayedBy||[]).length,0);
+  el.innerHTML=`
+    <div class="stat-card" style="padding:.9rem;"><div class="stat-number" style="font-size:1.8rem;">${data.membres.length}</div><div class="stat-label">Membres</div></div>
+    <div class="stat-card" style="padding:.9rem;"><div class="stat-number" style="font-size:1.8rem;">${(data.chat||[]).filter(c=>c.type!=='system').length}</div><div class="stat-label">Messages</div></div>
+    <div class="stat-card" style="padding:.9rem;"><div class="stat-number" style="font-size:1.8rem;">${(data.intentions||[]).length}</div><div class="stat-label">Intentions</div></div>
+    <div class="stat-card" style="padding:.9rem;"><div class="stat-number" style="font-size:1.8rem;">${tot}</div><div class="stat-label">Prières offertes</div></div>`;
+}
+
+async function quitterGroupe(){
+  if(!confirm('Quitter cette assemblée de prière ?')) return;
+  stopPolling();
+  try{ await window.storage.delete('chr_mon_groupe'); }catch(e){}
+  groupeState=null;
+  document.getElementById('groupe-accueil').style.display='block';
+  document.getElementById('groupe-salon').style.display='none';
+  const p=document.getElementById('g-pseudo').value;
+  if(p){ document.getElementById('step-pseudo').style.display='none'; document.getElementById('step-annuaire').style.display='block'; chargerAnnuaire(); }
+  showToast('Vous avez quitté l\'assemblée.');
+}
+
+function copierCode(){
+  if(!groupeState) return;
+  navigator.clipboard.writeText(groupeState.code).then(()=>showToast(`✝ Code ${groupeState.code} copié !`));
+}
+
+async function initGroupe(){
+  try{
+    const r=await window.storage.get('chr_mon_groupe');
+    if(r?.value){ groupeState=JSON.parse(r.value); document.getElementById('g-pseudo').value=groupeState.pseudo; await chargerGroupe(); }
+  }catch(e){}
+}
+
+async function chargerGroupe(){
+  if(!groupeState) return;
+  try{
+    const r=await window.storage.get(`chr_groupe_${groupeState.code}`,true);
+    if(!r) return;
+    entrerDansSalon(JSON.parse(r.value));
+  }catch(e){}
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function fmtDate(ds){ const d=new Date(ds+'T12:00:00'); return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function fmtCourt(ts){ const d=new Date(ts),now=new Date(),diff=(now-d)/1000; if(diff<60)return 'à l\'instant'; if(diff<3600)return `il y a ${Math.floor(diff/60)} min`; if(diff<86400)return `il y a ${Math.floor(diff/3600)}h`; return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}); }
+
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ============================================================
+// PWA SETUP
+// ============================================================
+function setupPWA(){
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia('(display-mode:standalone)').matches||window.navigator.standalone;
+  if(isStandalone) return; // already installed
+
+  if(isIOS){
+    // Show iOS guide button in install tab
+    const iosBtn=document.createElement('button');
+    iosBtn.className='btn-primary';
+    iosBtn.style.cssText='width:100%;margin-top:1rem;';
+    iosBtn.textContent='📲 Voir les instructions pour iPhone';
+    iosBtn.onclick=()=>document.getElementById('ios-guide').classList.add('show');
+    document.getElementById('install-btn-container').appendChild(iosBtn);
+    document.getElementById('install-btn-container').style.display='block';
+  }
+
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault(); deferredPrompt=e;
+    document.getElementById('install-banner').style.display='block';
+    document.getElementById('install-btn-container').style.display='block';
+  });
+
+  window.addEventListener('appinstalled',()=>{
+    document.getElementById('install-banner').style.display='none';
+    showToast('✝ Application installée avec succès !');
+  });
+}
+
+async function installApp(){
+  if(deferredPrompt){ deferredPrompt.prompt(); const{outcome}=await deferredPrompt.userChoice; deferredPrompt=null; document.getElementById('install-banner').style.display='none'; }
+  else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){ document.getElementById('ios-guide').classList.add('show'); }
+}
+
+function dismissBanner(){ document.getElementById('install-banner').style.display='none'; }
+
+// Register service worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+init();
+</script>
+</body>
+</html>
